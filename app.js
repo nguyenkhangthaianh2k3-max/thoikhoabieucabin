@@ -1061,7 +1061,7 @@ function WeekTable({
   });
 }
 const linkParams = new URLSearchParams(location.search);
-const linkGroup = linkParams.has('khoa') ? ((_linkParams$get = linkParams.get('khoa')) === null || _linkParams$get === void 0 ? void 0 : _linkParams$get.trim()) || 'invalid' : '';
+const linkGroup = linkParams.getAll('khoa').length === 1 ? ((_linkParams$get = linkParams.get('khoa')) === null || _linkParams$get === void 0 ? void 0 : _linkParams$get.trim()) || '' : '';
 function CourseHeader({
   course,
   hasDates
@@ -1164,6 +1164,7 @@ function Courses({
     used = stats.reduce((s, g) => s + g.used, 0);
   const opened = editing || !groups.length;
   return /*#__PURE__*/_jsxs("section", {
+    id: "khoahoc",
     className: "cohorts setup",
     children: [/*#__PURE__*/_jsxs("div", {
       className: "cohortTitle",
@@ -1313,7 +1314,7 @@ function Courses({
           value: home,
           onChange: e => setHome(e.target.value)
         }), /*#__PURE__*/_jsx("small", {
-          children: "Ki\u1EC3m tra \u0111\u01B0\u1EDDng d\u1EABn tr\u01B0\u1EDBc khi g\u1EEDi. Li\xEAn k\u1EBFt s\u1EBD ch\u1ECDn s\u1EB5n kh\xF3a h\u1ECDc."
+          children: "Ki\u1EC3m tra \u0111\u01B0\u1EDDng d\u1EABn tr\u01B0\u1EDBc khi g\u1EEDi. H\u1ECDc vi\xEAn ch\u1EC9 \u0111\u0103ng k\xFD \u0111\u01B0\u1EE3c cho kh\xF3a trong li\xEAn k\u1EBFt."
         })]
       }), warning && /*#__PURE__*/_jsx("p", {
         role: "alert",
@@ -1396,8 +1397,8 @@ function Calendar({
     [busy, B] = state(false);
   const [groups, setGroups] = state([]),
     [version, setVersion] = state(''),
-    [chosen, choose] = state(adminPage ? '' : linkGroup),
     [groupFilter, filterGroup] = state('');
+  const chosen = adminPage ? '' : linkGroup;
   const [receipt, confirmBooking] = state(null);
   const receiptDialog = useRef(null);
   useEffect(() => {
@@ -1440,7 +1441,7 @@ function Calendar({
     } catch {}
   }, []);
   useEffect(() => {
-    if (adminPage && !key) return;
+    if (adminPage ? !key : !linkGroup) return;
     return watch(key, d => {
       sync(d);
       ready(true);
@@ -1459,7 +1460,6 @@ function Calendar({
   function sync(d) {
     const active = (d.groups || []).filter(g => adminPage || g.end >= date(now()));
     setGroups(active);
-    if (!adminPage && !linkGroup) choose(prev => active.some(g => g.id === prev) ? prev : '');
     if (adminPage) filterGroup(prev => active.some(g => g.id === prev) ? prev : '');
     setVersion(d.groupVersion || "");
     setCourse(d.course || null);
@@ -1493,11 +1493,17 @@ function Calendar({
   };
   const selectedGroup = stats.find(g => g.id === chosen);
   const blockedGroup = !!(selectedGroup !== null && selectedGroup !== void 0 && selectedGroup.paused || (selectedGroup === null || selectedGroup === void 0 ? void 0 : selectedGroup.remaining) === 0);
-  const all = rows.filter(x => !key && selectedGroup ? date(x.id) >= selectedGroup.start && date(x.id) <= selectedGroup.end : !key || !groupFilter || !x.name || x.group === groupFilter).map(x => ({
+  const all = rows.filter(x => !key && selectedGroup ? date(x.id) >= selectedGroup.start && date(x.id) <= selectedGroup.end : !key || !groupFilter || !x.name || x.group === groupFilter).map(x => !key && x.name && x.group !== chosen ? {
+    ...x,
+    name: 'Đã đặt',
+    group: '',
+    groupTitle: '',
+    lock: ''
+  } : {
     ...x,
     groupTitle: groupName(x.group),
-    lock: key || x.name || !chosen && groups.length ? '' : unavailable(stats, chosen, x.id)
-  }));
+    lock: key || x.name ? '' : unavailable(stats, chosen, x.id)
+  });
   function fill() {
     var _stats$filter$at;
     const limit = (_stats$filter$at = stats.filter(g => !g.expired && g.cap > 0).at(-1)) === null || _stats$filter$at === void 0 ? void 0 : _stats$filter$at.end;
@@ -1679,9 +1685,7 @@ function Calendar({
   }
   function select(x) {
     if (!key && (!chosen || x.lock)) {
-      var _document$querySelect2;
-      if (!chosen) (_document$querySelect2 = document.querySelector('.chooseGroup select')) === null || _document$querySelect2 === void 0 || _document$querySelect2.focus();
-      N(x.lock || 'Chọn khóa học trước.');
+      N(x.lock || 'Vui lòng mở liên kết của khóa học.');
       return;
     }
     S(x);
@@ -1798,6 +1802,7 @@ function Calendar({
         W('');
         F(0);
       } else if (pick) {
+        if (!key && (!selectedGroup || blockedGroup || selectedGroup.id !== linkGroup || !all.some(x => x.id === pick.id && x.rev === pick.rev && !x.name && !x.lock))) throw Error('Khóa hoặc ca này không còn nhận đăng ký.');
         const answer = await api(key, {
           action: key ? pick.name ? 'cancel' : 'remove' : 'book',
           id: pick.id,
@@ -1816,7 +1821,6 @@ function Calendar({
           };
           set(old => old.map(x => x.id === booked.id ? booked : x));
           U('');
-          choose(linkGroup);
           W('');
           F(0);
           confirmBooking(booked);
@@ -1876,7 +1880,7 @@ function Calendar({
         })]
       }), /*#__PURE__*/_jsx("a", {
         href: "./",
-        children: "Xem l\u1ECBch h\u1ECDc vi\xEAn"
+        children: "Trang h\u1ECDc vi\xEAn"
       })]
     })
   });
@@ -1897,9 +1901,9 @@ function Calendar({
         }), key ? /*#__PURE__*/_jsxs("div", {
           className: "row",
           children: [/*#__PURE__*/_jsx("a", {
-            href: "./",
-            target: "_blank",
-            children: "L\u1ECBch h\u1ECDc vi\xEAn"
+            href: "#khoahoc",
+            onClick: () => tab(false),
+            children: "Kh\xF3a h\u1ECDc"
           }), /*#__PURE__*/_jsxs("button", {
             onClick: logout,
             children: [/*#__PURE__*/_jsx(LogOut, {}), "\u0110\u0103ng xu\u1EA5t"]
@@ -2015,6 +2019,13 @@ function Calendar({
             })]
           })]
         }, a.id))]
+      }) : !key && !linkGroup ? /*#__PURE__*/_jsxs("section", {
+        className: "hero waiting",
+        children: [/*#__PURE__*/_jsx(CalendarDays, {}), /*#__PURE__*/_jsx("h1", {
+          children: "\u0110\u0103ng k\xFD h\u1ECDc Cabin"
+        }), /*#__PURE__*/_jsx("p", {
+          children: "Vui l\xF2ng m\u1EDF li\xEAn k\u1EBFt ri\xEAng c\u1EE7a kh\xF3a h\u1ECDc do trung t\xE2m g\u1EEDi qua Zalo. N\u1EBFu ch\u01B0a nh\u1EADn \u0111\u01B0\u1EE3c, h\xE3y li\xEAn h\u1EC7 trung t\xE2m \u0111\u1EC3 l\u1EA5y \u0111\xFAng li\xEAn k\u1EBFt."
+        })]
       }) : !key && linkGroup && !loaded ? /*#__PURE__*/_jsx("section", {
         className: "hero waiting",
         children: /*#__PURE__*/_jsx("h1", {
@@ -2084,48 +2095,22 @@ function Calendar({
         }), !ended && (!key || groups.length > 0) && /*#__PURE__*/_jsxs(_Fragment, {
           children: [/*#__PURE__*/_jsxs("section", {
             className: "hero",
-            children: [!key && linkGroup && selectedGroup ? /*#__PURE__*/_jsx(CourseHeader, {
+            children: [!key ? /*#__PURE__*/_jsx(CourseHeader, {
               course: selectedGroup,
               hasDates: true
             }) : /*#__PURE__*/_jsxs(_Fragment, {
               children: [/*#__PURE__*/_jsx("h1", {
-                children: key ? 'Quản lý lịch học' : 'Đăng ký học Cabin'
+                children: "Qu\u1EA3n l\xFD l\u1ECBch h\u1ECDc"
               }), /*#__PURE__*/_jsx("p", {
-                children: key ? course ? 'Chỉ bổ sung các khung giờ chưa có trong khoảng ngày học của các khóa. Các đăng ký cũ được giữ nguyên.' : 'Mở tất cả khung giờ trong khoảng ngày đã chọn. Số học viên chỉ giới hạn lượt đăng ký.' : 'Chọn khóa, nhập họ tên rồi chọn một ca trống trên lịch chung.'
-              }), !key && /*#__PURE__*/_jsxs("div", {
-                className: "chooseGroup",
-                children: [/*#__PURE__*/_jsxs("label", {
-                  children: ["Kh\xF3a h\u1ECDc", /*#__PURE__*/_jsxs("select", {
-                    value: chosen,
-                    onChange: e => {
-                      choose(e.target.value);
-                      S(null);
-                      N('');
-                      F(0);
-                      W('');
-                    },
-                    children: [/*#__PURE__*/_jsx("option", {
-                      value: "",
-                      children: "Ch\u1ECDn kh\xF3a c\u1EE7a b\u1EA1n"
-                    }), stats.map(g => /*#__PURE__*/_jsxs("option", {
-                      value: g.id,
-                      disabled: g.expired || g.paused || !g.remaining,
-                      children: [g.title, g.expired ? ' · Đã hết hạn' : g.paused ? ' · Tạm khóa' : !g.remaining ? ' · Đã đủ' : ' · Đến ' + shortDate(g.end)]
-                    }, g.id))]
-                  })]
-                }), selectedGroup && /*#__PURE__*/_jsxs("small", {
-                  children: ["H\u1ECDc t\u1EEB ", shortDate(selectedGroup.start), " \u0111\u1EBFn ", shortDate(selectedGroup.end), " \xB7 ", selectedGroup.paused ? 'Khóa đang tạm dừng đăng ký.' : !selectedGroup.remaining ? 'Khóa đã đủ số lượt đăng ký.' : 'Ai đăng ký thành công trước sẽ nhận ca.']
-                }), !groups.length && loaded && /*#__PURE__*/_jsx("small", {
-                  children: "\u0110ang ch\u1EDD trung t\xE2m thi\u1EBFt l\u1EADp kh\xF3a h\u1ECDc."
-                })]
+                children: course ? 'Chỉ bổ sung các khung giờ chưa có trong khoảng ngày học của các khóa. Các đăng ký cũ được giữ nguyên.' : 'Mở tất cả khung giờ trong khoảng ngày đã chọn. Số học viên chỉ giới hạn lượt đăng ký.'
               })]
-            }), !key ? linkGroup && blockedGroup ? null : /*#__PURE__*/_jsxs("form", {
+            }), !key ? blockedGroup ? null : /*#__PURE__*/_jsxs("form", {
               onSubmit: e => {
                 e.preventDefault();
                 if (pick) open('Xác nhận đăng ký');else {
-                  var _document$querySelect3;
+                  var _document$querySelect2;
                   N('Hãy chọn một ca trống bên dưới.');
-                  (_document$querySelect3 = document.querySelector('h2')) === null || _document$querySelect3 === void 0 || _document$querySelect3.scrollIntoView({
+                  (_document$querySelect2 = document.querySelector('h2')) === null || _document$querySelect2 === void 0 || _document$querySelect2.scrollIntoView({
                     block: 'center'
                   });
                 }
