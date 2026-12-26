@@ -64,3 +64,25 @@ button.erase,button.erase:hover:enabled{color:white;background:#ac3026;min-heigh
 .weekly .celltime small{color:inherit;font-size:11px;white-space:normal}
 @media(max-width:850px){.groupLine{grid-template-columns:1fr 1fr}.cohortCards{grid-template-columns:1fr}.cohorts.setup{padding:16px}.chooseGroup{max-width:100%}.oldSlot select{width:100%}}
 @media(max-width:460px){.groupLine{grid-template-columns:1fr;gap:9px;padding:12px}.groupLine label.pause{min-height:26px}.groupLine input,.chooseGroup select{font-size:16px}.hero .chooseGroup{margin-top:24px}}
+
+/* Lịch nhiều khóa */
+.cohorts{--tone:#006a54;--wash:#edf9f4}
+.cohortCards{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+.courseUnit{min-width:0;display:flex;flex-direction:column;gap:5px}
+.courseUnit .cohortCard{flex:1;overflow-wrap:anywhere}
+.courseUnit .shareCourse{border:1px solid #c4e2d7;background:#fff;color:#006147;min-height:43px}
+.linkSettings{margin:15px 0;color:#185c4b}
+.linkSettings summary{font-weight:600;cursor:pointer}
+.linkSettings input{width:100%;border:1px solid #c3dcd4;margin:10px 0}
+.cohorts .groupLine{grid-template-columns:2fr .85fr 1.4fr 1.4fr auto;padding:14px;align-items:end}
+.cohorts .groupLine button{padding:8px;color:#9e372b;border:1px solid #e9cfc7}
+@media(max-width:1020px){.cohorts .groupLine{grid-template-columns:1fr 1fr}.cohorts .groupLine label:first-child{grid-column:1/-1}}
+@media(max-width:520px){.cohorts .groupLine{grid-template-columns:1fr}.cohortTitle{flex-wrap:wrap}.cohortTitle button{flex:1}.courseUnit .cohortCard{gap:6px}}
+
+.previewCourse{background:transparent;text-decoration:underline;color:#08674f;font-size:14px;padding:9px}
+.directCourse{max-width:65%;overflow-wrap:anywhere}
+.directCourse>small{font-size:15px;font-weight:bold;color:#106a51;margin:0 0 7px}
+.hero .directCourse h1{max-width:100%;font-size:clamp(24px,3vw,36px);margin-bottom:12px;color:#064f40}
+.directCourse>div{display:flex;align-items:center;gap:8px;color:#08604a;font-weight:600}
+.hero .directCourse p{max-width:100%;line-height:1.45;margin:12px 0 0}
+@media(max-width:740px){.hero:has(.directCourse){background-image:none}.directCourse{max-width:100%}.directCourse>div{font-size:15px}}
