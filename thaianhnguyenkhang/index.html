@@ -1,1 +1,9 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1"><title>An Khang | Lịch học Cabin</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body data-page="admin"><div id="app"><main><p>Đang tải lịch Cabin…</p></main></div><script src="config.js"></script><script type="module" src="app.js"></script></body></html>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1"><title>An Khang | Lịch học Cabin</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body data-page="admin"><div id="notice" role="alert" hidden style="max-width:740px;margin:18px auto;background:#fff4df;color:#723c0a;padding:16px;border-radius:12px;font:16px/1.55 Arial"><strong>An Khang · Cabin 3 khóa</strong><div id="reason"></div><button type="button" onclick="location.reload()" style="background:#007957;color:white;padding:9px 14px;margin-top:10px;border-radius:8px;border:0">Thử lại</button></div>
+<div id="app"><main style="padding:28px;font:16px Arial;color:#006047"><h2>An Khang · Lịch học Cabin</h2><p>Đang mở giao diện…</p></main></div>
+<script>
+window.cabinNotice=function(msg){document.getElementById('notice').hidden=!msg;document.getElementById('reason').textContent=msg}
+window.cabinFatal=function(e){window.cabinNotice('Giao diện gặp lỗi. '+(e.message||'Hãy mở lại bằng máy chủ web.'));console.error(e)}
+window.addEventListener('error',e=>{if(e.message)window.cabinFatal(e)})
+setTimeout(()=>{if(!document.querySelector('#app form, #app header')&&document.getElementById('notice').hidden)window.cabinNotice('Chưa mở được giao diện. Hãy giải nén toàn bộ ZIP và chạy máy chủ web bằng Chrome hoặc Edge.')},5000)
+</script>
+<script src="config.js?v=49" onerror="cabinNotice('Thiếu docs/config.js. Hãy giải nén lại toàn bộ ZIP.')"></script><script defer src="app.js?v=49" onerror="cabinNotice('Không tải được docs/app.js. Hãy giải nén lại toàn bộ ZIP.')"></script></body></html>

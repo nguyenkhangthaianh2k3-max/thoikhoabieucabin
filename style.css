@@ -30,3 +30,37 @@ button.erase,button.erase:hover:enabled{color:white;background:#ac3026;min-heigh
 .sheet .bookingText b{display:block;white-space:normal;word-break:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;font-size:14px;line-height:1.35;color:inherit;font-weight:600;text-align:center}
 .sheet button.booked .bookingText b{color:#fff;-webkit-text-fill-color:#fff}
 .receipt{text-align:center;width:min(390px,92%);padding:28px 22px}.receipt>svg{width:54px;height:54px;color:#008660}.receipt h2{justify-content:center;color:#065b45;margin:12px 0 18px}.receiptDetails{display:grid;gap:9px;padding:18px 10px;border-radius:14px;background:#eff9f5;overflow-wrap:anywhere}.receiptDetails strong{font-size:22px;color:#00674c}.receiptDetails b{font-size:18px}.receipt button{width:100%;margin-top:20px}
+
+/* Shared cabin */
+.cohorts.setup{margin:18px 0 24px;padding:24px}
+.cohortTitle,.oldSlot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cohortTitle h2{margin:6px 0 0;font-size:22px}
+.cohorts .cohortTitle small{font-size:11px;color:#087159;font-weight:700;letter-spacing:1.3px}
+.cohortCards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.auto{--tone:#225bc1;--wash:#f0f5ff}
+.manual{--tone:#a3470b;--wash:#fff6ea}
+.c1{--tone:#00775b;--wash:#edf9f4}
+.cohortCard,.groupLine{background:var(--wash);border:1px solid transparent;border-left:4px solid var(--tone);border-radius:12px;padding:16px}
+.cohorts button.cohortCard{color:#22343c;display:grid;text-align:left;justify-items:stretch;height:auto;white-space:normal;gap:7px;width:100%;background:var(--wash)}
+.cohortCard strong{font-size:23px;color:var(--tone)}
+.cohortCard b{font-size:16px;color:var(--tone)}
+.cohortCard small{font-size:13px}
+.cohortCard progress{width:100%;accent-color:var(--tone);height:10px}
+.cohortCard[aria-pressed=true]{outline:2px solid var(--tone)}
+.cohorts .groupForm{display:grid;width:100%;max-width:none;gap:12px;margin:12px 0 0}
+.groupLine{display:grid;grid-template-columns:2fr 1fr 1.4fr auto;align-items:end;gap:14px}
+.groupLine label,.chooseGroup label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+.groupLine input,.oldSlot select,.chooseGroup select{width:100%;min-width:0;font:inherit;padding:10px;background:white;border:1px solid #cddedb;color:#162e36;border-radius:9px;min-height:44px}
+.groupLine label.pause{display:flex;align-items:center;gap:7px;min-height:44px}
+.groupLine .pause input{width:18px;height:18px;min-height:0;accent-color:var(--tone)}
+.cohorts summary{cursor:pointer;color:#007457;font-weight:bold}
+.oldSlot{margin:10px 0}.oldSlot select{width:auto}
+.chooseGroup{margin:17px 0 0;max-width:min(470px,65%)}
+.chooseGroup small,.cohorts>small{margin-top:10px;color:#42665d}
+.cohorts>.primary{margin:14px 0 0}
+.deficit{background:#fff5de;padding:11px 15px;border-radius:9px;color:#8a4213;margin:10px 0}
+.weekly .celltime.booked:is(.manual,.auto,.c1){background:var(--tone);border-color:var(--tone)}
+.weekly .celltime.held{background:#f4f6f7;color:#54666f;border:1px dashed #b9c7ca;cursor:not-allowed;opacity:1}
+.weekly .celltime small{color:inherit;font-size:11px;white-space:normal}
+@media(max-width:850px){.groupLine{grid-template-columns:1fr 1fr}.cohortCards{grid-template-columns:1fr}.cohorts.setup{padding:16px}.chooseGroup{max-width:100%}.oldSlot select{width:100%}}
+@media(max-width:460px){.groupLine{grid-template-columns:1fr;gap:9px;padding:12px}.groupLine label.pause{min-height:26px}.groupLine input,.chooseGroup select{font-size:16px}.hero .chooseGroup{margin-top:24px}}
